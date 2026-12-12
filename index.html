@@ -115,9 +115,10 @@ select:focus-visible, button:focus-visible, input[type=range]:focus-visible { ou
 .chip b { font-family: var(--mono); font-weight: 500; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--chip); color: var(--surface); font-size: 0.75rem; }
 .syl { font-family: var(--display); font-weight: 800; font-size: clamp(2.1rem, 5.5vw, 3.4rem); line-height: 1; letter-spacing: -0.035em; margin: 2px 0 0; text-wrap: balance; overflow-wrap: anywhere; }
 .desc { font-size: 1.08rem; margin: 0; max-width: 56ch; }
-.art { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 0; font-size: 0.95rem; font-weight: 600; max-width: 56ch; }
-.art svg { flex: 0 0 auto; width: 22px; height: 11px; margin-top: 0.35em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.art svg .dot { fill: currentColor; stroke: none; }
+.staff-art { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; bottom: 2px; display: none; align-items: center; gap: 5px; font-family: var(--mono); font-size: 0.68rem; font-weight: 600; color: var(--ink); pointer-events: none; z-index: 2; }
+.staff-art svg { width: 16px; height: 8px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.staff-art svg circle { fill: currentColor; stroke: none; }
+
 .facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; padding: 0; }
 .facts div { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); min-width: 0; }
 .facts dt { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
@@ -376,12 +377,14 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .staff .ghost .stem { stroke: currentColor; stroke-width: 1.2; fill: none; }
 .staff .ghost .ledger { stroke: currentColor; stroke-width: 1.1; }
 .staff .ghost .stxt { fill: currentColor; }
-.staff .stxt { font: 600 6.5px var(--mono); fill: #D7263D; }
+.staff .stxt { font: 600 6.5px var(--mono); fill: #D7263D; paint-order: stroke; stroke: #F7F0E3; stroke-width: 2.4px; stroke-linejoin: round; }
 .wrap.measuring .staff { height: 96px; flex: none; }
 @media (max-width: 760px) {
   .viewbtn { width: 34px; height: 34px; }
   .viewbtn svg { width: 18px; height: 18px; }
   .staff-lbl { display: block; font-size: 0.6rem; }
+  .staff-art { display: flex; font-size: 0.6rem; }
+  .staff-art:empty { display: none; }
 }
 
 .piano { overflow: hidden !important; scrollbar-width: none; }
@@ -446,7 +449,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
       <ul>
         <li><b>↓ / ↑</b> oben rechts und darunter die <b>Stimmlage</b>: Damit liegt die Übung in deinem Umfang.</li>
         <li><b>Merkzettel</b> (schmaler Knopf links neben der Stimmlage): öffnet deine Liste gemerkter Übungen. Dort fügst du die aktuelle Übung hinzu, entfernst eine mit ✕ oder wählst eine per Tipp direkt aus. Die Liste bleibt auf diesem Gerät gespeichert.</li>
-        <li><b>Funktion</b> und <b>Übung</b> wählen. Name, Beschreibung, Tonmuster, Tempo und Lage erscheinen darunter. Darunter steht auch, wie gesungen wird: <b>gebunden</b> (Bogen-Symbol, den Laut ohne Absetzen über die Töne halten, in den Noten als Bogen) oder <b>neu ansetzen</b> (drei Punkte, auf jedem Ton die Silbe neu singen).</li>
+        <li><b>Funktion</b> und <b>Übung</b> wählen. Name, Beschreibung, Tonmuster, Tempo und Lage erscheinen darunter. Wie gesungen wird, steht im Notenfeld unten in der Mitte (am PC oben in der Kopfzeile): <b>⌒ gebunden</b> heißt, den Laut ohne Absetzen über die Töne halten (in den Noten mit Bogen), <b>••• je Ton neu</b> heißt, auf jedem Ton die Silbe neu ansetzen.</li>
         <li><b>Play, Pause, Stop</b> und <b>Wiederholen</b> steuern die Begleitung. Über die Zeitleiste springst du an jede Stelle.</li>
         <li><b>Tempo</b>: Mit − und + oder dem Regler zwischen 50 und 150 %. Ein Tipp auf die Anzeige stellt das Original wieder her.</li>
         <li><b>Klaviatur</b>: Tasten antippen spielt den Ton. Der Balken zeigt die Lage der Übung, beim Abspielen leuchtet die Note, die du gerade singen sollst.</li>
@@ -528,7 +531,6 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
         <span class="chip" id="chip"></span>
         <h2 class="syl" id="sylName"></h2>
         <p class="desc" id="sylDesc"></p>
-        <p class="art" id="sylArt"><svg viewBox="0 0 24 12" aria-hidden="true"><path id="artIco" d=""/></svg><span id="artTxt"></span></p>
         <dl class="facts">
           <div><dt>Muster</dt><dd id="fPattern"></dd></div>
           <div><dt>Tempo</dt><dd id="fTempo"></dd></div>
@@ -567,7 +569,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   <section class="card piano-card" id="pianoCard" aria-label="Klaviatur">
     <div class="piano-head"><span>Klaviatur</span><span id="pianoHint">Taste antippen, Lage der Übung markiert</span></div>
     <div class="piano" id="piano"><div class="keys" id="keys"></div></div>
-    <div class="staff" id="staff" hidden><div class="staff-lbl" id="staffLbl"></div><div class="staff-scroll" id="staffScroll"><svg id="staffSvg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Notenfolge der Übung"></svg></div></div>
+    <div class="staff" id="staff" hidden><div class="staff-lbl" id="staffLbl"></div><div class="staff-art" id="staffArt"></div><div class="staff-scroll" id="staffScroll"><svg id="staffSvg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Notenfolge der Übung"></svg></div></div>
   </section>
   <footer class="legal"><button type="button" class="legal-link" id="impOpen">Impressum &amp; Datenschutz</button></footer>
 </div>
@@ -977,7 +979,7 @@ function renderStaff() {
   staffGeo = { y, clef, flats, top, bot, sungX, scale, notes, W, midP };
   const dg = staffPasses.length > 1 ? `Durchgang ${staffPass + 1}/${staffPasses.length}` : "";
   $("staffLbl").textContent = dg;
-  if ($("pianoHint")) $("pianoHint").textContent = "Note antippen, graue Note = Startton" + (dg ? " · " + dg : "");
+  if ($("pianoHint")) $("pianoHint").textContent = artPrefix() + "Note antippen, graue Note = Startton" + (dg ? " · " + dg : "");
 }
 function staffSync(t, playing) {
   if (!staffOn || !events.length) return;
@@ -1054,7 +1056,7 @@ function setView(on, quiet) {
   $("pianoCard").setAttribute("aria-label", on ? "Noten" : "Klaviatur");
   $("staff").hidden = !on;
   const ph = document.querySelector(".piano-head span"); if (ph) ph.textContent = on ? "Noten" : "Klaviatur";
-  if ($("pianoHint")) $("pianoHint").textContent = on ? "Note antippen, graue Note = Startton" : "Taste antippen, Lage der Übung markiert";
+  if ($("pianoHint")) $("pianoHint").textContent = artPrefix() + (on ? "Note antippen, graue Note = Startton" : "Taste antippen, Lage der Übung markiert");
   if (!quiet) saveState();
   staffPass = passAt(audio.currentTime || 0);
   fitLayout();
@@ -1117,6 +1119,19 @@ function showTempo(r) {
   setFill($("tempo"), (tempoPct - 50) / 100);
 }
 
+function artPrefix() {
+  const r = DATA.rows[+$("sylSel").value];
+  if (!r) return "";
+  const a = artInfo(r);
+  return a.short ? (r.art === "g" ? "⌒ " : "••• ") + a.short + " · " : (r.art === "m" ? "erst gebunden, dann staccato · " : "");
+}
+function artInfo(r) {
+  const one = r.degs.length === 1, same = new Set(r.degs).size === 1;
+  if (r.art === "m") return { short: "", long: r.artText };
+  if (r.art === "g") return { short: one || same ? "gehalten" : "gebunden",
+    long: r.artText || (one ? "Gebunden: den Ton durchgehend halten." : same ? "Gebunden: den Ton halten, nur der Laut wechselt fließend." : "Gebunden: den Laut ohne Absetzen über alle Töne halten.") };
+  return { short: one ? "" : "je Ton neu", long: r.artText || (one ? "Die Silbe einmal klar ansetzen." : "Neu ansetzen: auf jedem Ton die Silbe neu singen.") };
+}
 function update() {
   fitSoon();
   const st = state(); const r = st.row; if (!r) return;
@@ -1125,17 +1140,14 @@ function update() {
   $("chip").innerHTML = `<b>${r.fn}</b>${DATA.functions[r.fn]}`;
   $("sylName").textContent = r.syl;
   $("sylDesc").textContent = r.desc;
-  // Gesangsweise: gebunden (Laut halten) oder auf jedem Ton neu ansetzen
-  const one = r.degs.length === 1;
-  const artT = r.artText || (r.art === "g"
-    ? (one ? "Gebunden: den Ton durchgehend halten." : (new Set(r.degs).size === 1 ? "Gebunden: den Ton halten, nur der Laut wechselt fließend." : "Gebunden: den Laut ohne Absetzen über alle Töne halten."))
-    : (one ? "Die Silbe einmal klar ansetzen." : "Neu ansetzen: auf jedem Ton die Silbe neu singen."));
-  $("artTxt").textContent = artT;
-  $("artIco").parentNode.innerHTML = r.art === "n"
-    ? '<path id="artIco" d=""/><circle class="dot" cx="4" cy="8" r="2.2"/><circle class="dot" cx="12" cy="8" r="2.2"/><circle class="dot" cx="20" cy="8" r="2.2"/>'
-    : '<path id="artIco" d="M2 10 Q12 -2 22 10"/>';
   for (const el of [$("sylName"), $("sylDesc")]) { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; }
+  // Gesangsweise ohne zusätzlichen Platz: Kurzform im Muster und unten links im Notenfeld
+  const art = artInfo(r);
   $("fPattern").textContent = r.pattern + (r.stacc && !r.staccs ? ", staccato" : "");
+  const artLbl = r.art === "m" ? "legato → staccato" : art.short;
+  $("staffArt").innerHTML = artLbl ? (r.art !== "n" ? '<svg viewBox="0 0 24 12" aria-hidden="true"><path d="M2 10 Q12 -2 22 10"/></svg>' : '<svg viewBox="0 0 24 12" aria-hidden="true"><circle cx="4" cy="7" r="2.4"/><circle cx="12" cy="7" r="2.4"/><circle cx="20" cy="7" r="2.4"/></svg>') + "<span>" + artLbl + "</span>" : "";
+  $("staffArt").title = art.long;
+  if (!staffOn && $("pianoHint")) $("pianoHint").textContent = artPrefix() + "Taste antippen, Lage der Übung markiert";
   showTempo(r);
   const [a, b, n] = r.ranges[st.voice];
   $("fRange").textContent = `${a}–${b}`;
