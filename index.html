@@ -399,7 +399,13 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 @media (max-width: 760px) { .piano-card:not(.staff-on) { padding: 3px !important; } }
 .piano-card:not(.staff-on) .piano-head { color: #E9D9BC; }
 .piano-card { --key-in-w: #F7DFB5; --key-w2: #FAF4E8; position: relative; }
-.controls:has(#bMute:not([hidden])) { gap: clamp(6px, 2vw, 24px) !important; }
+.controls:has(.mutewrap #bMute:not([hidden])) { gap: clamp(6px, 2vw, 24px) !important; }
+.mutewrap { position: relative; display: grid; justify-items: center; }
+.mutewrap[hidden], .mutewrap:has(#bMute[hidden]) { display: none; }
+.modebtn { position: absolute; left: 50%; transform: translateX(-50%); top: auto; bottom: calc(-3px - 2pt); min-width: 50px; height: 24px; padding: 0 9px; border-radius: 6px; font: 700 0.68rem/1 var(--body); letter-spacing: 0.02em; background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent); z-index: 3; }
+.modebtn[aria-pressed="false"] { background: var(--surface-2); color: var(--fg); border-color: var(--line); }
+.mutewrap:has(#bMode:not([hidden])) #bMute { color: transparent; }   /* Beschriftung unsichtbar, Platz bleibt: der Stumm-Knopf rutscht nicht */
+@media (max-width: 760px) { .modebtn { top: calc(100% - 4px) !important; bottom: auto !important; } }
 #bMute[aria-pressed="true"] span { background: var(--fg); color: var(--surface); border-color: var(--fg); }
 .piano-card:not(.staff-on) .piano-head span:last-child { color: #CDB894; }
 </style>
@@ -452,7 +458,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
         <li><b>↓ / ↑</b> oben rechts und darunter die <b>Stimmlage</b>: Damit liegt die Übung in deinem Umfang.</li>
         <li><b>Merkzettel</b> (schmaler Knopf links neben der Stimmlage): öffnet deine Liste gemerkter Übungen. Dort fügst du die aktuelle Übung hinzu, entfernst eine mit ✕ oder wählst eine per Tipp direkt aus. Die Liste bleibt auf diesem Gerät gespeichert.</li>
         <li><b>Funktion</b> und <b>Übung</b> wählen. Name, Beschreibung, Tonmuster, Tempo und Lage erscheinen darunter. Wie gesungen wird, steht im Notenfeld unten in der Mitte (am PC oben in der Kopfzeile): <b>⌒ gebunden</b> heißt, den Laut ohne Absetzen über die Töne halten (in den Noten mit Bogen), <b>••• je Ton neu</b> heißt, auf jedem Ton die Silbe neu ansetzen.</li>
-        <li><b>Play, Pause, Stop</b> und <b>Wiederholen</b> steuern die Begleitung. Über die Zeitleiste springst du an jede Stelle. <b>Stumm</b> (nur bei eingeschaltetem Mikrofon): Play spielt dann nur den Startton. Die Notenanzeige rückt erst zur nächsten Note weiter, wenn du die aktuelle getroffen hast (höchstens 35 Cent daneben). Nach der letzten Note und einer kurzen Pause folgt der nächste Durchgang. So übst du freies Singen nach Noten.</li>
+        <li><b>Play, Pause, Stop</b> und <b>Wiederholen</b> steuern die Begleitung. Über die Zeitleiste springst du an jede Stelle. <b>Stumm</b> (nur bei eingeschaltetem Mikrofon): Es erklingt nur der Startton jedes Durchgangs. Der Knopf <b>Auto</b> darunter wählt, wie die Noten weitergehen: Auto an (Standard) = im Tempo wie bei der Wiedergabe, Auto aus (hell) = erst, wenn du die Note getroffen hast (höchstens 35 Cent daneben; gleiche Töne kurz neu ansetzen). Nach der letzten Note und einer kurzen Pause folgt der nächste Durchgang. So übst du freies Singen nach Noten.</li>
         <li><b>Tempo</b>: Mit − und + oder dem Regler zwischen 50 und 150 %. Ein Tipp auf die Anzeige stellt das Original wieder her.</li>
         <li><b>Klaviatur</b>: Tasten antippen spielt den Ton. Der Balken zeigt die Lage der Übung, beim Abspielen leuchtet die Note, die du gerade singen sollst.</li>
         <li><b>Noten / Klaviatur</b> (Knopf oben neben dem Fragezeichen): Beim ersten Start siehst du die Noten des aktuellen Durchgangs im Violin- oder Bassschlüssel. Der Knopf wechselt zur Klaviatur und zurück. Die graue Note ist der Startton. Beim Abspielen leuchtet die Note, die du singen sollst. Eine Note antippen spielt sie. Mit eingeschaltetem Mikrofon erscheint deine gesungene Note knallrot an der Stelle der gerade gespielten Note und mit derselben Notenlänge, ohne Wiedergabe von vorne beim Startton von Durchgang 1. Triffst du nicht genau, liegt sie zwischen den Linien. Grün heißt: höchstens 20 Cent neben der Sollnote, rot: weiter daneben. Die Zahl oben ist die Abweichung zur Sollnote in Cent. Ein erneuter Tipp auf den Knopf holt die Klaviatur zurück.</li>
@@ -552,7 +558,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
           <button type="button" class="ctl" id="bStop" disabled><span><svg viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5"/></svg></span>Stop</button>
           <button type="button" class="play" id="bPlay" aria-label="Play" disabled><svg viewBox="0 0 16 16"><path d="M4 2.6v10.8c0 .6.6.9 1.1.6l8.4-5.4c.5-.3.5-.9 0-1.2L5.1 2c-.5-.3-1.1 0-1.1.6z"/></svg></button>
           <button type="button" class="ctl" id="bPause" disabled><span><svg viewBox="0 0 16 16"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg></span>Pause</button>
-          <button type="button" class="ctl" id="bMute" aria-pressed="false" hidden title="Stumm: nur der Startton erklingt, getroffene Noten schalten weiter"><span><svg viewBox="0 0 16 16"><path d="M2 5.5h2.5L8 2.5v11L4.5 10.5H2z"/><path d="M10.5 5.5l4 5M14.5 5.5l-4 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></span>Stumm</button>
+          <div class="mutewrap"><button type="button" class="ctl" id="bMute" aria-pressed="false" hidden title="Stumm: nur der Startton erklingt"><span><svg viewBox="0 0 16 16"><path d="M2 5.5h2.5L8 2.5v11L4.5 10.5H2z"/><path d="M10.5 5.5l4 5M14.5 5.5l-4 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></span>Stumm</button><button type="button" class="modebtn" id="bMode" hidden aria-pressed="true">Auto</button></div>
           <div class="pitch" id="pitch" title="Gesungene Tonhöhe (Mikrofon)"><span class="pn" id="pitchNote">--</span><span class="pc" id="pitchCents"></span></div>
         </div>
         <div class="tempo">
@@ -1083,7 +1089,7 @@ $("staffSvg").addEventListener("keydown", e => {
 });
 
 // Freies Singen (Stumm-Taste): nur der Startton erklingt, die Anzeige rückt weiter, sobald die Note getroffen ist
-const free = { mute: false, active: false, pass: 0, idx: 0, started: false, cur: null, cand: null, candSince: 0, silentSince: 0, lastVoice: 0 };
+const free = { mode: "tempo", mute: false, active: false, pass: 0, idx: 0, started: false, cur: null, cand: null, candSince: 0, silentSince: 0, lastVoice: 0 };
 function freeTargetEi() { const p = staffPasses[free.pass]; return p ? p.notes[Math.min(free.idx + 1, p.notes.length - 1)] : -1; }
 function freeShow() {
   if (staffOn && staffPass !== free.pass) { staffPass = free.pass; renderStaff(); }
@@ -1110,7 +1116,7 @@ function freeStart(fromStart) {
   if (fromStart || free.pass >= staffPasses.length) { free.pass = 0; free.idx = 0; }
   free.active = true; free.armed = true; free.lastHit = null; free.doneAt = 0; free.hitSince = 0;
   $("app").classList.add("playing");
-  $("status").textContent = "Stumm: Startton hören, dann nach den Noten singen. Getroffene Noten schalten weiter.";
+  $("status").textContent = "Stumm: weiter bei getroffener Note.";
   freeShow(); freeCue();
 }
 function freeStop(reset) {
@@ -1147,12 +1153,21 @@ function freeFeed(mf, now) {
     else free.doneAt = now;                                       // letzte Note getroffen: nach kurzer Stille nächster Durchgang
   } else free.hitSince = 0;
 }
-$("bMute").addEventListener("click", () => {
-  free.mute = !free.mute;
+function applyMute() {   // Stumm/Modus geändert: passende Begleitung laden, Position und Wiedergabe beibehalten
   $("bMute").setAttribute("aria-pressed", free.mute ? "true" : "false");
-  if (free.mute) { if (!audio.paused) { const k = passAt(audio.currentTime); audio.pause(); free.pass = k; free.idx = 0; freeStart(false); } else $("status").textContent = "Stumm: Play spielt nur den Startton, getroffene Noten schalten weiter."; }
-  else { freeStop(false); $("status").textContent = "Stumm aus."; staffSync(audio.currentTime, false); }
-});
+  $("bMode").hidden = !free.mute;
+  const hit = free.mode === "hit";
+  $("bMode").setAttribute("aria-pressed", hit ? "false" : "true");
+  $("bMode").title = hit ? "Auto aus: weiter erst bei getroffener Note" : "Auto an: Noten laufen im Tempo weiter";
+  const wasPlaying = !audio.paused || free.active;
+  const k = free.active ? free.pass : passAt(audio.currentTime || 0);
+  const t0 = free.active ? events[staffPasses[k].start].t : (audio.currentTime || 0);
+  if (free.active) freeStop(false);
+  loadTrack({ t: t0, play: wasPlaying && !(free.mute && hit), freeAt: wasPlaying && free.mute && hit ? k : null });
+  $("status").textContent = !free.mute ? "Stumm aus." : hit ? "Stumm: weiter bei getroffener Note." : "Stumm: Noten laufen im Tempo.";
+}
+$("bMute").addEventListener("click", () => { free.mute = !free.mute; applyMute(); });
+$("bMode").addEventListener("click", () => { free.mode = free.mode === "hit" ? "tempo" : "hit"; applyMute(); });
 
 // Mitlaufende Anzeige: welche Note gerade erklingt
 let events = [], curKey = null, rafId = 0;
@@ -1248,7 +1263,9 @@ function loadTrack(resume) {
   engine.ready.then(() => new Promise(r => setTimeout(r, 30))).then(() => {
     if (token !== loadToken) return;
     try {
-      const res = engine.render({ ...st.row, bpm: st.row.bpm * tempoPct / 100 }, st.voice);
+      const row = { ...st.row, bpm: st.row.bpm * tempoPct / 100 };
+      if (free.mute && free.mode === "tempo") { row.mutes = row.degs.map(() => 1); row.nopad = true; row.cueChord = false; }   // Stumm im Tempo: nur der Startton erklingt
+      const res = engine.render(row, st.voice);
       events = res.events; showCur(null); buildPasses(); staffPass = -1; renderStaff();
       if (token !== loadToken) return;
       currentUrl = URL.createObjectURL(new Blob([res.wav], { type: "audio/wav" }));
@@ -1256,9 +1273,10 @@ function loadTrack(resume) {
       $("tDur").textContent = fmt(res.seconds);
       setButtons(true);
       $("status").textContent = "Bereit.";
-      if (resume && (resume.frac || resume.play)) {
+      if (resume && resume.freeAt != null) { free.pass = Math.min(resume.freeAt, staffPasses.length - 1); free.idx = 0; freeStart(false); }
+      if (resume && (resume.frac || resume.t || resume.play)) {
         audio.addEventListener("loadedmetadata", () => {
-          audio.currentTime = resume.frac * audio.duration;
+          audio.currentTime = resume.t != null ? Math.min(resume.t, audio.duration) : resume.frac * audio.duration;
           if (resume.play) audio.play().catch(() => {});
         }, { once: true });
       }
@@ -1278,10 +1296,10 @@ function setTempo(p) {
   }, 250);
 }
 
-$("bPlay").addEventListener("click", () => { if (free.mute) { freeStart(false); return; } audio.play().catch(() => $("status").textContent = "Wiedergabe nicht möglich."); });
+$("bPlay").addEventListener("click", () => { if (free.mute && free.mode === "hit") { freeStart(false); return; } audio.play().catch(() => $("status").textContent = "Wiedergabe nicht möglich."); });
 $("bPause").addEventListener("click", () => { if (free.active) freeStop(false); audio.pause(); $("status").textContent = "Pausiert."; });
 $("bStop").addEventListener("click", () => { const wasFree = free.active || free.mute; freeStop(true); audio.pause(); audio.currentTime = 0; if (wasFree) { staffPass = -1; staffSync(0, false); if (staffOn) { staffPass = 0; renderStaff(); } } $("status").textContent = "Gestoppt."; });
-$("bRepeat").addEventListener("click", () => { if (free.mute) { freeStart(true); return; } audio.currentTime = 0; audio.play().catch(() => {}); });
+$("bRepeat").addEventListener("click", () => { if (free.mute && free.mode === "hit") { freeStart(true); return; } audio.currentTime = 0; audio.play().catch(() => {}); });
 audio.addEventListener("play", () => { if (free.active) freeStop(false); $("app").classList.add("playing"); $("status").textContent = "Läuft."; follow(); });
 audio.addEventListener("pause", () => { $("app").classList.remove("playing"); showCur(null); staffSync(audio.currentTime, false); });
 audio.addEventListener("loadedmetadata", () => $("tDur").textContent = fmt(audio.duration));
@@ -1405,7 +1423,7 @@ function micStop() {
 }
 $("micBtn").addEventListener("click", async () => {
   const on = $("micBtn").getAttribute("aria-pressed") === "true";
-  if (on) { micStop(); $("micBtn").setAttribute("aria-pressed", "false"); if (free.mute) $("bMute").click(); $("bMute").hidden = true; return; }
+  if (on) { micStop(); $("micBtn").setAttribute("aria-pressed", "false"); if (free.mute) { free.mute = false; applyMute(); } $("bMute").hidden = true; $("bMode").hidden = true; return; }
   if (await micStart()) { $("micBtn").setAttribute("aria-pressed", "true"); $("bMute").hidden = false; micToast("Mikrofon an. Mit Kopfhörern erkennt es deine Stimme am besten."); }
 });
 
