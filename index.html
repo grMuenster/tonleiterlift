@@ -1,4 +1,12 @@
 <!doctype html>
+<!--
+  Tonleiterlift
+  Required Notice: Copyright (c) 2026 Guido Ranft, Münster (https://grmuenster.github.io/tonleiterlift/)
+  Licensed under the PolyForm Noncommercial License 1.0.0
+  https://polyformproject.org/licenses/noncommercial/1.0.0
+  Kommerzielle Nutzung nur mit Zustimmung des Autors.
+  Klavierklänge: Versilian Community Sample Library (CC0). Schriften: SIL Open Font License 1.1.
+-->
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -73,9 +81,9 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; }
 .legal-link { font: inherit; font-size: 0.75rem; color: var(--muted); background: none; border: 0; padding: 4px 8px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 .legal-link:focus-visible { outline: 2px solid var(--accent); border-radius: 4px; }
 .imp { max-width: min(92vw, 480px); }
-.imp-card { justify-items: stretch; max-height: 86vh; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+.imp-card { justify-items: stretch; max-height: 86vh; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); overflow: hidden; }
 .imp-card .qr-t { text-align: center; }
-.imp-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; font-size: 0.88rem; line-height: 1.45; display: grid; gap: 8px; }
+.imp-body { min-height: 0; min-width: 0; overflow-wrap: anywhere; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; font-size: 0.88rem; line-height: 1.45; display: grid; gap: 8px; }
 .imp-body a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .imp-body .mail { user-select: all; -webkit-user-select: all; word-break: break-all; }
 .imp-body p, .imp-body h3 { margin: 0; }
@@ -94,6 +102,8 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; }
 .qr-close { font: inherit; font-weight: 700; padding: 10px 22px; border-radius: 99px; border: 0; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
 .segrow { display: grid; gap: 16px; min-width: 0; }
 .seg .short { display: none; }
+.seg .long { white-space: nowrap; font-size: 0.95em; letter-spacing: -0.01em; }   /* Mezzosopran: etwas kleiner und breitere Spalte, damit es in eine Zeile passt */
+#voiceSeg:has(.long) { grid-template-columns: 1fr 1.45fr 1fr; grid-auto-flow: row; }
 .lbl { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 0; margin: 0 0 6px 2px; display: block; }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 11px; }
 .seg label { position: relative; text-align: center; padding: 8px 4px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.9rem; color: var(--muted); line-height: 1.2; hyphens: manual; overflow-wrap: anywhere; }
@@ -420,7 +430,8 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
       <p><strong>Verantwortlich für diese Seite</strong><br>Dipl.-Inform. Guido Ranft<br>Jägerstraße 4<br>48153 Münster</p>
       <p><strong>E-Mail:</strong> <span class="mail">guido.einsingraum@gmail.com</span></p>
       <h3>Hinweis zur Nutzung</h3>
-      <p>Der Tonleiterlift ist ein kostenloses Angebot. Es wird keine Gewähr dafür übernommen, dass die Anwendung jederzeit, dauerhaft oder fehlerfrei zur Verfügung steht. Das Angebot kann ohne Ankündigung geändert oder eingestellt werden.</p>
+      <p>Der Tonleiterlift ist ein privates, kostenloses Angebot, ehrenamtlich und ohne Gewinnabsicht betrieben. Es gibt keine Werbung und keine kostenpflichtigen Inhalte.</p>
+      <p>Es wird keine Gewähr dafür übernommen, dass die Anwendung jederzeit, dauerhaft oder fehlerfrei zur Verfügung steht. Das Angebot kann ohne Ankündigung geändert oder eingestellt werden.</p>
       <p>Die Übungen ersetzen keinen Gesangsunterricht und keine ärztliche, phoniatrische oder logopädische Beratung. Die Nutzung erfolgt auf eigene Verantwortung. Bei Heiserkeit, Schmerzen oder anhaltenden Stimmproblemen die Übungen abbrechen und fachlichen Rat einholen.</p>
       <p>Die Haftung für Vorsatz und grobe Fahrlässigkeit sowie für Schäden aus der Verletzung von Leben, Körper oder Gesundheit bleibt unberührt.</p>
       <h3>Datenschutz</h3>
@@ -431,6 +442,8 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
       <h3>Nachweise</h3>
       <p>Klavierklang: Kawai-Flügel aus der Versilian Community Sample Library, gemeinfrei (CC0).</p>
       <p>Schriften: Bricolage Grotesque, Atkinson Hyperlegible und IBM Plex Mono, SIL Open Font License.</p>
+      <h3>Lizenz</h3>
+      <p>Der Programmcode steht unter der PolyForm Noncommercial License 1.0.0 (polyformproject.org/<wbr>licenses/<wbr>noncommercial/<wbr>1.0.0). Nicht-kommerzielle Nutzung ist erlaubt, kommerzielle Nutzung nur mit Zustimmung des Autors. Klänge und Schriften stehen unter ihren eigenen, oben genannten Lizenzen.</p>
     </div>
     <button type="button" class="qr-close" id="impClose">Schließen</button>
   </div>
@@ -476,7 +489,8 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
         <li>Wird es dir zu hoch oder zu tief, einfach einen Durchgang pausieren.</li>
       </ul>
       <h3>Hinweise zur Nutzung</h3>
-      <p>Der Tonleiterlift ist ein kostenloses Angebot. Es wird keine Gewähr dafür übernommen, dass die Anwendung jederzeit, dauerhaft oder fehlerfrei zur Verfügung steht. Das Angebot kann ohne Ankündigung geändert oder eingestellt werden.</p>
+      <p>Der Tonleiterlift ist ein privates, kostenloses Angebot, ehrenamtlich und ohne Gewinnabsicht betrieben. Es gibt keine Werbung und keine kostenpflichtigen Inhalte.</p>
+      <p>Es wird keine Gewähr dafür übernommen, dass die Anwendung jederzeit, dauerhaft oder fehlerfrei zur Verfügung steht. Das Angebot kann ohne Ankündigung geändert oder eingestellt werden.</p>
       <p>Die Übungen ersetzen keinen Gesangsunterricht und keine ärztliche, phoniatrische oder logopädische Beratung. Die Nutzung erfolgt auf eigene Verantwortung. Bei Heiserkeit, Schmerzen oder anhaltenden Stimmproblemen die Übungen abbrechen und fachlichen Rat einholen.</p>
       <p>Die Haftung für Vorsatz und grobe Fahrlässigkeit sowie für Schäden aus der Verletzung von Leben, Körper oder Gesundheit bleibt unberührt.</p>
     </div>
@@ -499,7 +513,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
     </button>
     <div>
       <h1><button type="button" class="titlebtn" id="qrOpen" aria-haspopup="dialog" title="QR-Code anzeigen">Tonleiterlift <span class="ver">1.1</span></button></h1>
-      <p class="sub">33 Einsingsilben · 6 Stimmlagen · Flügelbegleitung zum Mitsingen</p>
+      <p class="sub">Rund 140 Übungen · 6 Stimmlagen · Flügelbegleitung zum Mitsingen</p>
     </div>
     </div>
     <div class="hbtns">
@@ -725,7 +739,7 @@ function buildVoices(gender, wanted) {
   const seg = $("voiceSeg"); seg.innerHTML = "";
   VOICES[gender].forEach((v, i) => {
     const lab = document.createElement("label");
-    lab.innerHTML = `<input type="radio" name="voice" id="v-${v}" value="${v}">${v === "Mezzosopran" ? '<span class="long">Mezzo&shy;sopran</span><span class="short">Mezzo</span>' : v}`;
+    lab.innerHTML = `<input type="radio" name="voice" id="v-${v}" value="${v}">${v === "Mezzosopran" ? '<span class="long">Mezzosopran</span>' : v}`;
     const inp = lab.querySelector("input");
     inp.checked = wanted ? v === wanted : i === 0;
     inp.addEventListener("change", update);
