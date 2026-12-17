@@ -83,6 +83,10 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; }
 .imp { max-width: min(92vw, 480px); }
 .imp-card { justify-items: stretch; max-height: 86vh; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); overflow: hidden; }
 .imp-card .qr-t { text-align: center; }
+.nottab { border-collapse: collapse; width: 100%; margin: 4px 0 6px; }
+.nottab td { border-top: 1px solid var(--line); padding: 6px 4px; vertical-align: middle; font-size: 0.9rem; line-height: 1.35; }
+.nottab td.sym { width: 84px; text-align: center; color: var(--fg); }
+.nottab td.sym svg { width: 80px; height: 72px; display: block; margin: 0 auto; overflow: visible; }
 .imp-body { min-height: 0; min-width: 0; overflow-wrap: anywhere; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; font-size: 0.88rem; line-height: 1.45; display: grid; gap: 8px; }
 .imp-body a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .imp-body .mail { user-select: all; -webkit-user-select: all; word-break: break-all; }
@@ -488,6 +492,8 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
         <li>Locker bleiben: Wird es eng, kratzig oder unangenehm, aussteigen und eine leichtere Übung wählen.</li>
         <li>Wird es dir zu hoch oder zu tief, einfach einen Durchgang pausieren.</li>
       </ul>
+      <h3>Anhang: Kurze Notenkunde</h3>
+      <table class="nottab" id="notTbl"></table>
       <h3>Hinweise zur Nutzung</h3>
       <p>Der Tonleiterlift ist ein privates, kostenloses Angebot, ehrenamtlich und ohne Gewinnabsicht betrieben. Es gibt keine Werbung und keine kostenpflichtigen Inhalte.</p>
       <p>Es wird keine Gewähr dafür übernommen, dass die Anwendung jederzeit, dauerhaft oder fehlerfrei zur Verfügung steht. Das Angebot kann ohne Ankündigung geändert oder eingestellt werden.</p>
@@ -1565,9 +1571,112 @@ const g0 = saved.gender in VOICES ? saved.gender : "maennlich";
 document.getElementById(g0 === "weiblich" ? "g-w" : "g-m").checked = true;
 buildVoices(g0, saved.voice || "Tenor");
 buildFunctions();
-const fn0 = (saved.idx != null && DATA.rows[saved.idx]) ? DATA.rows[saved.idx].fn : 1;
+
+// Anhang Notenkunde: kleine Notenbeispiele mit denselben Zeichen wie die Notenansicht
+const NOTATION = [
+  ["staff", "Notensystem", "Fünf Linien. Je höher eine Note steht, desto höher klingt sie. Von Linie zu Zwischenraum ist es ein Ton weiter."],
+  ["treble", "Violinschlüssel", "Für die hohen Stimmen: Sopran, Mezzosopran und Alt. Die Schleife legt auf der zweiten Linie das G4 fest."],
+  ["treble8", "Violinschlüssel mit 8", "Für den Tenor. Die kleine 8 heißt: Alles klingt eine Oktave tiefer als notiert."],
+  ["bass", "Bassschlüssel", "Für Bariton und Bass. Die beiden Punkte umschließen die vierte Linie, dort liegt das F3."],
+  ["ledger", "Hilfslinie", "Kurze Linie für Töne über oder unter dem System, z. B. das C4 unter dem Violinschlüssel."],
+  ["whole", "Ganze Note", "Dauert 4 Schläge."],
+  ["half", "Halbe Note", "Dauert 2 Schläge."],
+  ["quarter", "Viertelnote", "Dauert 1 Schlag, das ist der Grundschlag im Tempo (bpm)."],
+  ["eighth", "Achtelnote", "Dauert einen halben Schlag."],
+  ["dotted", "Punktierte Note", "Der Punkt verlängert um die Hälfte: punktierte Viertel = 1½ Schläge, punktierte Halbe = 3 Schläge."],
+  ["rests", "Pausen", "Stille, von links: ganze, halbe, Viertel- und Achtelpause. Sie dauern so lange wie die passende Note."],
+  ["sharp", "Kreuz ♯", "Erhöht die Note um einen Halbton, z. B. F → F♯."],
+  ["flat", "Be ♭", "Erniedrigt die Note um einen Halbton, z. B. E → E♭."],
+  ["natural", "Auflösungszeichen ♮", "Hebt ein vorheriges ♯ oder ♭ auf derselben Linie wieder auf."],
+  ["slur", "Bogen", "Gebunden singen: den Laut ohne Absetzen über die Töne halten."],
+  ["stacc", "Staccato-Punkt", "Kurz und abgesetzt singen."],
+  ["repeat", "Wiederholungszeichen", "Der Teil zwischen dem Anfangszeichen (Doppelstrich mit Punkten rechts) und dem Endzeichen (Punkte links) wird wiederholt. In der App sind Wiederholungen als eigene Durchgänge ausgeschrieben."],
+  ["volta", "Klammern 1. und 2.", "Beim ersten Durchlauf die 1. Klammer singen, nach der Wiederholung gleich zur 2. Klammer springen."],
+  ["segno", "Segno und Coda", "Segno (links) markiert eine Rücksprungstelle. Coda (rechts, Kreis mit Kreuz) markiert den Schlussteil."],
+  ["dc", "D.C., D.S. und Fine", "D.C. (Da capo): von vorn. D.S. (Dal segno): ab dem Segno. Fine: hier endet das Stück. „al Coda“: weiter zur Coda."],
+  ["takt", "Taktstrich und Taktart", "Taktstriche teilen in Takte. 4/4: vier Viertelschläge pro Takt, 3/4: drei."],
+  ["fermata", "Fermate", "Den Ton länger aushalten als notiert."],
+  ["dyn", "Lautstärke", "p leise, mf mittellaut, f laut. Die Gabel öffnet sich: lauter werden (crescendo), schließt sich: leiser."],
+  ["start", "Startton (App)", "Graue Note am Anfang: Diesen Ton gibt das Klavier vor jedem Durchgang vor."],
+  ["names", "Notennamen", "Buchstabe plus Oktavzahl: C4 ist das mittlere C des Klaviers, C3 eine Oktave tiefer. H ist der Ton unter C."],
+];
+function notationSvg(kind) {
+  const SP = 8, BOT = 50, W = 80, Y = p => BOT - p * SP / 2, o = [];
+  const lines = (x1 = 2, x2 = W - 2) => { for (let k = 0; k < 5; k++) o.push(`<line x1="${x1}" x2="${x2}" y1="${BOT - k * SP}" y2="${BOT - k * SP}" stroke="currentColor" stroke-width="0.9" opacity="0.75"/>`); };
+  const glyph = (G, x, yTop, h) => { const b = G.b, k = h / (b[3] - b[1]); o.push(`<path fill="currentColor" transform="translate(${x - b[0] * k} ${yTop + b[3] * k}) scale(${k} ${-k})" d="${G.d}"/>`); return (b[2] - b[0]) * k; };
+  const head = (x, p, filled = true, col = "currentColor", whole = false) => o.push(`<ellipse cx="${x}" cy="${Y(p)}" rx="${whole ? 5.4 : 4.6}" ry="${whole ? 3.5 : 3.3}" transform="rotate(${whole ? -12 : -20} ${x} ${Y(p)})" ${filled ? `fill="${col}"` : `fill="none" stroke="${col}" stroke-width="${whole ? 2 : 1.5}"`}/>`);
+  const stem = (x, p, col = "currentColor") => o.push(`<line x1="${x + 4.1}" x2="${x + 4.1}" y1="${Y(p) - 1}" y2="${Y(p) - 25}" stroke="${col}" stroke-width="1.3"/>`);
+  const flag = (x, p) => o.push(`<path d="M${x + 4.1} ${Y(p) - 25} c1.5 6 8.5 7.5 6.5 16 c1-6.5-2.5-9-6.5-10.5z" fill="currentColor"/>`);
+  const dot = (x, p) => o.push(`<circle cx="${x + 9}" cy="${Y(p) - (p % 2 === 0 ? 2.5 : 0)}" r="1.6" fill="currentColor"/>`);
+  const acc = (G, x, p) => { const fl = G === GLYPH.flat, b = G.b, k = (fl ? SP * 2.1 : SP * 2.6) / (b[3] - b[1]); o.push(`<path fill="currentColor" transform="translate(${x - b[0] * k} ${fl ? Y(p) + 230 * k : Y(p) + ((b[3] + b[1]) / 2) * k}) scale(${k} ${-k})" d="${G.d}"/>`); };
+  const treble = (x = 6) => glyph(GLYPH.treble, x, BOT + SP * 1.55 - SP * 7.4, SP * 7.4);
+  const note = (x, p, kind = "q") => { head(x, p, kind !== "h"); stem(x, p); if (kind === "e") flag(x, p); };
+  const cx = W / 2;
+  switch (kind) {
+    case "staff": lines(); break;
+    case "treble": lines(); treble(28); break;
+    case "treble8": lines(); treble(28); o.push(`<text x="34.5" y="${BOT + 20.5}" font-size="11.5" font-weight="800" fill="currentColor" font-family="sans-serif">8</text>`); break;
+    case "bass": lines(); glyph(GLYPH.bass, 26, BOT - 4 * SP - SP * 0.12, SP * 3.3); break;
+    case "ledger": lines(); o.push(`<line x1="${cx - 10}" x2="${cx + 10}" y1="${Y(-2)}" y2="${Y(-2)}" stroke="currentColor" stroke-width="1.3"/>`); note(cx, -2); break;
+    case "whole": lines(); head(cx, 3, false, "currentColor", true); break;
+    case "half": lines(); note(cx, 2, "h"); break;
+    case "quarter": lines(); note(cx, 2); break;
+    case "eighth": lines(); note(cx - 3, 2, "e"); break;
+    case "dotted": lines(); note(cx - 5, 2); dot(cx - 5, 2); break;
+    case "rests": {
+      lines(); const yc = Y(4);
+      o.push(`<rect x="6" y="${yc - SP}" width="10" height="${SP / 2}" fill="currentColor"/>`);
+      o.push(`<rect x="24" y="${yc - SP / 2}" width="10" height="${SP / 2}" fill="currentColor"/>`);
+      const x = 48; o.push(`<path d="M${x - 2} ${yc - SP * 1.5} L${x + 2.5} ${yc - SP * 0.6} L${x - 1.5} ${yc + SP * 0.1} L${x + 2.5} ${yc + SP * 0.8} C${x - 1} ${yc + SP * 0.45} ${x - 3.5} ${yc + SP * 1.1} ${x - 0.5} ${yc + SP * 1.6}" fill="none" stroke="currentColor" stroke-width="2.2"/>`);
+      const x2 = 66; o.push(`<circle cx="${x2 - 2.2}" cy="${yc - SP * 0.45}" r="1.9" fill="currentColor"/><path d="M${x2 - 2.2} ${yc - SP * 0.3} Q${x2} ${yc - SP * 0.15} ${x2 + 2.6} ${yc - SP * 0.7} L${x2 - 0.6} ${yc + SP * 0.9}" fill="none" stroke="currentColor" stroke-width="1.6"/>`);
+      break;
+    }
+    case "sharp": lines(); acc(GLYPH.sharp, cx - 14, 6); note(cx + 2, 6); break;
+    case "flat": lines(); acc(GLYPH.flat, cx - 14, 4); note(cx + 2, 4); break;
+    case "natural": lines(); acc(GLYPH.sharp, 10, 6); note(24, 6); acc(GLYPH.natural, 42, 6); note(56, 6); break;
+    case "slur": lines(); [[18, 2], [38, 3], [58, 4]].forEach(([x, p]) => note(x, p)); o.push(`<path d="M16 ${Y(2) + 6} Q38 ${Y(2) + 18} 60 ${Y(4) + 6}" fill="none" stroke="currentColor" stroke-width="1.4"/>`); break;
+    case "stacc": lines(); [[24, 2], [50, 2]].forEach(([x, p]) => { note(x, p); o.push(`<circle cx="${x}" cy="${Y(p) + 7}" r="1.7" fill="currentColor"/>`); }); break;
+    case "repeat": {
+      lines(); const t = BOT - 4 * SP, bot = BOT;
+      const bars = (x, dir) => { const xs = dir > 0 ? [x, x + 5] : [x, x - 5]; o.push(`<rect x="${xs[0] - (dir > 0 ? 0 : 2.6)}" y="${t}" width="2.6" height="${bot - t}" fill="currentColor"/>`); o.push(`<line x1="${xs[1]}" x2="${xs[1]}" y1="${t}" y2="${bot}" stroke="currentColor" stroke-width="1"/>`); const dx = xs[1] + dir * 4; o.push(`<circle cx="${dx}" cy="${Y(5)}" r="1.7" fill="currentColor"/><circle cx="${dx}" cy="${Y(3)}" r="1.7" fill="currentColor"/>`); };
+      bars(4, 1); bars(W - 4, -1); note(30, 2); note(48, 4); break;
+    }
+    case "volta": {
+      lines(); const t = BOT - 4 * SP;
+      o.push(`<path d="M4 ${t - 4} V${t - 14} H38" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="7" y="${t - 6}" font-size="8" font-weight="700" fill="currentColor" font-family="serif">1.</text>`);
+      o.push(`<path d="M42 ${t - 4} V${t - 14} H76" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="45" y="${t - 6}" font-size="8" font-weight="700" fill="currentColor" font-family="serif">2.</text>`);
+      o.push(`<line x1="40" x2="40" y1="${t}" y2="${BOT}" stroke="currentColor" stroke-width="1"/>`); note(18, 2); note(58, 0); break;
+    }
+    case "segno": {
+      const cy = 32, x = 22;
+      o.push(`<path d="M${x + 7} ${cy - 9} C${x + 2} ${cy - 15} ${x - 9} ${cy - 10} ${x - 4} ${cy - 3} C${x - 1} ${cy + 1} ${x + 6} ${cy + 1} ${x + 6} ${cy + 7} C${x + 6} ${cy + 13} ${x - 4} ${cy + 14} ${x - 7} ${cy + 9}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>`);
+      o.push(`<line x1="${x - 9}" y1="${cy + 12}" x2="${x + 9}" y2="${cy - 12}" stroke="currentColor" stroke-width="1.4"/><circle cx="${x - 7}" cy="${cy - 4}" r="1.8" fill="currentColor"/><circle cx="${x + 7}" cy="${cy + 4}" r="1.8" fill="currentColor"/>`);
+      const c = 58; o.push(`<ellipse cx="${c}" cy="${cy}" rx="7" ry="9" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="${c}" x2="${c}" y1="${cy - 14}" y2="${cy + 14}" stroke="currentColor" stroke-width="1.4"/><line x1="${c - 12}" x2="${c + 12}" y1="${cy}" y2="${cy}" stroke="currentColor" stroke-width="1.4"/>`);
+      break;
+    }
+    case "dc": o.push(`<text x="${cx}" y="24" font-size="11" font-style="italic" font-weight="700" text-anchor="middle" fill="currentColor" font-family="serif">D.C. al Fine</text><text x="${cx}" y="42" font-size="11" font-style="italic" font-weight="700" text-anchor="middle" fill="currentColor" font-family="serif">D.S. al Coda</text><text x="${cx}" y="60" font-size="11" font-style="italic" font-weight="700" text-anchor="middle" fill="currentColor" font-family="serif">Fine</text>`); break;
+    case "takt": {
+      lines(); const t = BOT - 4 * SP;
+      o.push(`<text x="9" y="${Y(6) + 4}" font-size="15" font-weight="800" text-anchor="middle" fill="currentColor" font-family="serif">4</text><text x="9" y="${Y(2) + 4}" font-size="15" font-weight="800" text-anchor="middle" fill="currentColor" font-family="serif">4</text>`);
+      note(26, 2); note(40, 3); o.push(`<line x1="50" x2="50" y1="${t}" y2="${BOT}" stroke="currentColor" stroke-width="1.1"/>`); note(62, 4); break;
+    }
+    case "fermata": lines(); note(cx, 0); o.push(`<path d="M${cx - 8} ${BOT - 4 * SP - 3} A8 8 0 0 1 ${cx + 8} ${BOT - 4 * SP - 3}" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="${cx}" cy="${BOT - 4 * SP - 5}" r="1.7" fill="currentColor"/>`); break;
+    case "dyn": o.push(`<text x="4" y="30" font-size="15" font-style="italic" font-weight="700" fill="currentColor" font-family="serif">p</text><text x="${cx - 9}" y="30" font-size="15" font-style="italic" font-weight="700" fill="currentColor" font-family="serif">mf</text><text x="66" y="30" font-size="15" font-style="italic" font-weight="700" fill="currentColor" font-family="serif">f</text><path d="M38 50 L6 44 L38 38 M44 38 L74 44 L44 50" fill="none" stroke="currentColor" stroke-width="1.4"/>`); break;
+    case "start": lines(); head(cx, 2, true, "#8A7A66"); stem(cx, 2, "#8A7A66"); o.push(`<text x="${cx}" y="${BOT + 12}" font-size="7" text-anchor="middle" fill="currentColor" font-family="monospace">Start</text>`); break;
+    case "names": o.push(`<text x="${cx}" y="40" font-size="17" font-weight="700" text-anchor="middle" fill="currentColor" font-family="monospace">C4</text>`); break;
+  }
+  return `<svg viewBox="0 0 ${W} 72" aria-hidden="true">${o.join("")}</svg>`;
+}
+(function buildNotation() {
+  const t = document.getElementById("notTbl"); if (!t) return;
+  t.innerHTML = NOTATION.map(([k, n, d]) => `<tr><td class="sym">${notationSvg(k)}</td><td><b>${n}</b><br>${d}</td></tr>`).join("");
+})();
+
+const defIdx = Math.max(0, DATA.rows.findIndex(r => r.syl === "ma, mah"));   // Standardübung beim ersten Start
+const idx0 = (saved.idx != null && DATA.rows[saved.idx]) ? saved.idx : defIdx;
+const fn0 = DATA.rows[idx0].fn;
 $("fnSel").value = fn0;
-buildSyllables(fn0, saved.idx != null ? saved.idx : DATA.rows.findIndex(r => r.fn === fn0));
+buildSyllables(fn0, idx0);
 update();
 fitLayout();
 if (saved.view !== "klavier") setView(true, true);
